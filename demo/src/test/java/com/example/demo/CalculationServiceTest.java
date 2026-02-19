@@ -8,6 +8,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,11 +32,18 @@ class CalculationServiceTest {
         values.add(6);
         values.add(7);
 
-        when(richClient.get(any())).thenReturn(50);
+        Set<String> threadSet = ConcurrentHashMap.newKeySet();
+
+        when(richClient.get(any(RichClient.CurrencyConvert.class)))
+                .thenAnswer(invocationOnMock -> {
+                    threadSet.add(Thread.currentThread().getName());
+                    return 50;
+                });
 
         Integer result = service.calculateSum(values);
 
         assertEquals(900, result);
+        assertEquals(values.size(), threadSet.size());
 
         verify(richClient, times(3)).get(any(RichClient.CurrencyConvert.class));
     }

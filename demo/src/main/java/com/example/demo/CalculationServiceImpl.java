@@ -35,10 +35,13 @@ public class CalculationServiceImpl implements CalculationService {
     }
 
     private Integer richNumber(Integer number, RichClient.CurrencyConvert currencyConvert) {
+        logging(number);
+        return richClient.get(currencyConvert) * number;
+    }
+
+    private static void logging(Integer number) {
         Thread currentThread = Thread.currentThread();
         log.info("Обработка числа {} в потоке: {} (ID: {})", number, currentThread.getName(), currentThread.threadId());
-
-        return richClient.get(currencyConvert) * number;
     }
 
     @PreDestroy
